@@ -77,7 +77,7 @@ export default function HomePage() {
               </h2>
               <BadgeCheck className="w-4 h-4 text-kpu-maroon shrink-0" />
             </div>
-            <p className="text-xs text-kpu-slate truncate">{user.position}</p>
+            <p className="text-xs text-kpu-slate truncate">{user.jabatan}</p>
             <p className="text-[11px] text-kpu-muted mt-0.5 truncate">
               NIP: {user.nip} •{" "}
               <span className="font-semibold text-kpu-maroon">

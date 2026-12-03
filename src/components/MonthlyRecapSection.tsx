@@ -90,10 +90,8 @@ export function MonthlyRecapSection() {
     return allRows.filter(
       (r) =>
         r.fullName.toLowerCase().includes(q) ||
-        r.nip.toLowerCase().includes(q) ||
-        r.division.toLowerCase().includes(q) ||
-        r.position.toLowerCase().includes(q)
-    );
+      r.nip.toLowerCase().includes(q)
+          );
   }, [
     allAttendanceLogs,
     allLeaveRequests,
@@ -274,7 +272,7 @@ export function MonthlyRecapSection() {
                     {row.fullName}
                   </h3>
                   <p className="text-[11px] text-kpu-slate truncate">
-                    {row.position}
+                    {row.jabatan}
                   </p>
                   <p className="text-[10px] text-kpu-muted mt-0.5 truncate">
                     NIP: {row.nip}

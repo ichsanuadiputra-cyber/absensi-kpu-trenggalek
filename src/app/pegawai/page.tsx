@@ -16,12 +16,10 @@ import type { EmploymentType } from "@/lib/types";
 
 const TYPES: Array<"Semua" | EmploymentType> = [
   "Semua",
-  "Komisioner",
   "PNS",
   "PPPK",
-  "PPNPN",
+  
 ];
-
 export default function PegawaiPage() {
   const { user, employees, switchDemoUser, isDemoMode } = useHrms();
   const [query, setQuery] = useState("");
@@ -34,11 +32,10 @@ export default function PegawaiPage() {
       const matchType =
         selectedType === "Semua" || emp.employmentType === selectedType;
       const matchQuery =
-        !q ||
-        emp.fullName.toLowerCase().includes(q) ||
-        emp.position.toLowerCase().includes(q) ||
-        emp.division.toLowerCase().includes(q) ||
-        emp.nip.toLowerCase().includes(q);
+      !q ||
+      emp.fullName.toLowerCase().includes(q) ||
+      emp.jabatan.toLowerCase().includes(q) ||
+      emp.nip.toLowerCase().includes(q);
       return matchType && matchQuery;
     });
   }, [employees, query, selectedType]);
@@ -60,7 +57,7 @@ export default function PegawaiPage() {
                 Sesi Pegawai Aktif
               </p>
               <h2 className="text-sm font-bold truncate">{user.fullName}</h2>
-              <p className="text-xs text-gray-300 truncate">{user.position}</p>
+              <p className="text-xs text-gray-300 truncate">{user.jabatan}</p>
             </div>
           </div>
           <Link
@@ -141,12 +138,13 @@ export default function PegawaiPage() {
                       {emp.fullName}
                     </h3>
                     <p className="text-[11px] text-kpu-maroon font-semibold truncate">
-                      {emp.position}
+                      {emp.jabatan}
                     </p>
                     <p className="text-[11px] text-kpu-muted flex items-center gap-1 truncate mt-0.5">
-                      <Building2 className="w-3 h-3 shrink-0" />
-                      {emp.division}
-                    </p>
+  <Building2 className="w-3 h-3 shrink-0" />
+  {emp.subBagian || emp.jabatan}
+</p>
+                   
                   </div>
                 </div>
                 <div className="flex flex-col items-end gap-1 shrink-0">

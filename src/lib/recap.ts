@@ -217,8 +217,7 @@ export function computeMonthlyEmployeeRecap(params: {
       employeeId: emp.id,
       nip: emp.nip,
       fullName: emp.fullName,
-      position: emp.position,
-      division: emp.division,
+      jabatan: emp.jabatan,
       employmentType: emp.employmentType,
       totalHariMasuk,
       hadir,
@@ -282,8 +281,7 @@ export function exportRecapToCsv(month: string, rows: MonthlyEmployeeRecap[]) {
         idx + 1,
         row.nip,
         row.fullName,
-        row.position,
-        row.division,
+        row.jabatan,
         row.employmentType,
         row.totalHariMasuk,
         row.hadir,
@@ -353,8 +351,7 @@ export function exportRecapToExcel(month: string, rows: MonthlyEmployeeRecap[]) 
         <td style="text-align:center;">${idx + 1}</td>
         <td style="mso-number-format:'\\@';">${escapeHtml(row.nip)}</td>
         <td>${escapeHtml(row.fullName)}</td>
-        <td>${escapeHtml(row.position)}</td>
-        <td>${escapeHtml(row.division)}</td>
+        <td>${escapeHtml(row.jabatan)}</td>
         <td style="text-align:center;">${escapeHtml(row.employmentType)}</td>
         <td style="text-align:center;font-weight:bold;">${row.totalHariMasuk}</td>
         <td style="text-align:center;">${row.hadir}</td>
