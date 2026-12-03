@@ -1,0 +1,10 @@
+{
+  "name": "SIAP KPU Trenggalek - Absensi & HRMS",
+  "short_name": "KPU Absensi",
+  "description": "Aplikasi Absensi & HRMS KPU Kabupaten Trenggalek",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FFFFFF",
+  "theme_color": "#8B1A1A",
+  "orientation": "portrait"
+}
