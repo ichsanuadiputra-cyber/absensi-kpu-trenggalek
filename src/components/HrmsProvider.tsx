@@ -217,6 +217,41 @@ export function HrmsProvider({ children }: { children: React.ReactNode }) {
         );
       }
 
+     const { data: allEmpRows } = await supabase
+        .from("employees")
+        .select("*")
+        .eq("is_active", true);
+
+      const empNameMap = new Map<string, { name: string; subBagian: string }>();
+
+      if (allEmpRows && allEmpRows.length > 0) {
+        const mappedEmps: Employee[] = allEmpRows.map((p) => {
+          const sub = p.sub_bagian ?? "";
+          empNameMap.set(p.id, { name: p.full_name, subBagian: sub });
+          return {
+            id: p.id,
+            nip: p.nip,
+            fullName: p.full_name,
+            jabatan: p.jabatan,
+            subBagian: sub,
+            employmentType: p.employment_type,
+            role: p.role ?? "pegawai",
+            phone: p.phone ?? "-",
+            email: p.email ?? "-",
+            initials:
+              p.avatar_initials ??
+              p.full_name
+                .split(" ")
+                .slice(0, 2)
+                .map((w: string) => w[0])
+                .join("")
+                .toUpperCase(),
+            isActive: p.is_active,
+          };
+        });
+        setEmployeesList(mappedEmps);
+      }
+
       if (
         profile &&
         (profile.role === "admin" ||
@@ -224,9 +259,8 @@ export function HrmsProvider({ children }: { children: React.ReactNode }) {
           profile.role === "kasubbag" ||
           profile.role === "sekretaris")
       ) {
-        const [{ data: allEmpRows }, { data: allLogRows }, { data: allLeaveRows }] =
+        const [{ data: allLogRows }, { data: allLeaveRows }] =
           await Promise.all([
-            supabase.from("employees").select("*").eq("is_active", true),
             supabase
               .from("attendance_logs")
               .select("*")
@@ -236,35 +270,6 @@ export function HrmsProvider({ children }: { children: React.ReactNode }) {
               .select("*")
               .order("created_at", { ascending: false }),
           ]);
-
-        const empNameMap = new Map<string, { name: string; subBagian: string }>();
-
-        if (allEmpRows && allEmpRows.length > 0) {
-          const mappedEmps: Employee[] = allEmpRows.map((p) => {
-            const sub = p.sub_bagian ?? "";
-            empNameMap.set(p.id, { name: p.full_name, subBagian: sub });
-            return {
-              id: p.id,
-              nip: p.nip,
-              fullName: p.full_name,
-              jabatan: p.jabatan,
-              subBagian: sub,
-              employmentType: p.employment_type,
-              role: p.role ?? "pegawai",
-              phone: p.phone ?? "-",
-              email: p.email ?? "-",
-              initials:
-                p.avatar_initials ??
-                p.full_name
-                  .split(" ")
-                  .slice(0, 2)
-                  .map((w: string) => w[0])
-                  .join("")
-                  .toUpperCase(),
-              isActive: p.is_active,
-            };
-          });
-          setEmployeesList(mappedEmps);
         }
 
         if (allLogRows) {
