@@ -217,7 +217,7 @@ export function HrmsProvider({ children }: { children: React.ReactNode }) {
         );
       }
 
-     const { data: allEmpRows } = await supabase
+      const { data: allEmpRows } = await supabase
         .from("employees")
         .select("*")
         .eq("is_active", true);
@@ -270,7 +270,6 @@ export function HrmsProvider({ children }: { children: React.ReactNode }) {
               .select("*")
               .order("created_at", { ascending: false }),
           ]);
-        }
 
         if (allLogRows) {
           setExtraAttendanceLogs(
@@ -439,7 +438,9 @@ export function HrmsProvider({ children }: { children: React.ReactNode }) {
       const updated: AttendanceRecord = {
         ...todayRecord,
         checkOutTime,
-        notes: notes ? `${todayRecord.notes ? todayRecord.notes + " • " : ""}${notes}` : todayRecord.notes,
+        notes: notes
+          ? `${todayRecord.notes ? todayRecord.notes + " • " : ""}${notes}`
+          : todayRecord.notes,
       };
 
       const supabase = getSupabaseClient();
@@ -519,7 +520,14 @@ export function HrmsProvider({ children }: { children: React.ReactNode }) {
         persistLeaves([newReq, ...leaveRequests]);
         return newReq;
       },
-      [leaveRequests, persistLeaves, user.fullName, user.id, user.role, user.subBagian]
+      [
+        leaveRequests,
+        persistLeaves,
+        user.fullName,
+        user.id,
+        user.role,
+        user.subBagian,
+      ]
     );
 
   const processLeaveRequest: HrmsContextValue["processLeaveRequest"] =
@@ -637,7 +645,15 @@ export function HrmsProvider({ children }: { children: React.ReactNode }) {
           );
         }
       },
-      [extraLeaveRequests, leaveRequests, persistLeaves, user.fullName, user.id, user.role, user.subBagian]
+      [
+        extraLeaveRequests,
+        leaveRequests,
+        persistLeaves,
+        user.fullName,
+        user.id,
+        user.role,
+        user.subBagian,
+      ]
     );
 
   const updateAppSettings: HrmsContextValue["updateAppSettings"] = useCallback(
