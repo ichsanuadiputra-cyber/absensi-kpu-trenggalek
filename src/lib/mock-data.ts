@@ -8,7 +8,7 @@ import type {
 
 export const KPU_OFFICE: OfficeLocation = {
   name: "Kantor KPU Kab. Trenggalek",
-  address: "Jl. Brigjen Soetran No. 17, Ngantru, Trenggalek",
+  address: "Jl. l. Ponorogo - Trenggalek No.KM.03, Kranding, Tamanan, Kec. Trenggalek, Kabupaten Trenggalek",
   latitude: -8.053512,
   longitude: 111.711486,
   radiusMeters: 150,
