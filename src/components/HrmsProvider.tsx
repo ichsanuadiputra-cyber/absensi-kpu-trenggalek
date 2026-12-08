@@ -138,34 +138,38 @@ export function HrmsProvider({ children }: { children: React.ReactNode }) {
     const supabase = getSupabaseClient();
     if (!supabase) return;
 
-    supabase
-      .from("app_settings")
-      .select("*")
-      .eq("id", 1)
-      .maybeSingle()
-      .then(({ data: settingsRow }) => {
-        if (settingsRow) {
-          setAppSettings({
-            requireGeolocation: Boolean(settingsRow.require_geolocation),
-            officeLatitude: Number(settingsRow.office_latitude),
-            officeLongitude: Number(settingsRow.office_longitude),
-            maxRadiusMeters: Number(settingsRow.max_radius_meters),
-            monThuCheckIn: settingsRow.mon_thu_check_in,
-            monThuCheckOut: settingsRow.mon_thu_check_out,
-            friCheckIn: settingsRow.fri_check_in,
-            friCheckOut: settingsRow.fri_check_out,
-            lateToleranceMinutes: Number(settingsRow.late_tolerance_minutes),
-          });
-        }
-      });
+    let isMounted = true;
 
-    supabase.auth.getUser().then(async ({ data }) => {
-      if (!data.user) return;
+    const loadAppSettings = async () => {
+      const { data: settingsRow } = await supabase
+        .from("app_settings")
+        .select("*")
+        .eq("id", 1)
+        .maybeSingle();
+
+      if (settingsRow && isMounted) {
+        setAppSettings({
+          requireGeolocation: Boolean(settingsRow.require_geolocation),
+          officeLatitude: Number(settingsRow.office_latitude),
+          officeLongitude: Number(settingsRow.office_longitude),
+          maxRadiusMeters: Number(settingsRow.max_radius_meters),
+          monThuCheckIn: settingsRow.mon_thu_check_in,
+          monThuCheckOut: settingsRow.mon_thu_check_out,
+          friCheckIn: settingsRow.fri_check_in,
+          friCheckOut: settingsRow.fri_check_out,
+          lateToleranceMinutes: Number(settingsRow.late_tolerance_minutes),
+        });
+      }
+    };
+
+    const loadUserData = async (authUserId: string, authEmail?: string) => {
       const { data: profile } = await supabase
         .from("employees")
         .select("*")
-        .eq("id", data.user.id)
+        .eq("id", authUserId)
         .single();
+
+      if (!isMounted) return;
 
       if (profile) {
         setUser({
@@ -177,7 +181,7 @@ export function HrmsProvider({ children }: { children: React.ReactNode }) {
           employmentType: profile.employment_type,
           role: profile.role ?? "pegawai",
           phone: profile.phone ?? "-",
-          email: profile.email ?? data.user.email ?? "-",
+          email: profile.email ?? authEmail ?? "-",
           initials:
             profile.avatar_initials ??
             profile.full_name
@@ -193,10 +197,10 @@ export function HrmsProvider({ children }: { children: React.ReactNode }) {
       const { data: leaveRows } = await supabase
         .from("leave_requests")
         .select("*")
-        .eq("employee_id", data.user.id)
+        .eq("employee_id", authUserId)
         .order("created_at", { ascending: false });
 
-      if (leaveRows) {
+      if (leaveRows && isMounted) {
         setLeaveRequests(
           leaveRows.map((row) => ({
             id: row.id,
@@ -224,7 +228,7 @@ export function HrmsProvider({ children }: { children: React.ReactNode }) {
 
       const empNameMap = new Map<string, { name: string; subBagian: string }>();
 
-      if (allEmpRows && allEmpRows.length > 0) {
+      if (allEmpRows && allEmpRows.length > 0 && isMounted) {
         const mappedEmps: Employee[] = allEmpRows.map((p) => {
           const sub = p.sub_bagian ?? "";
           empNameMap.set(p.id, { name: p.full_name, subBagian: sub });
@@ -271,10 +275,10 @@ export function HrmsProvider({ children }: { children: React.ReactNode }) {
               .order("created_at", { ascending: false }),
           ]);
 
-        if (allLogRows) {
+        if (allLogRows && isMounted) {
           setExtraAttendanceLogs(
             allLogRows
-              .filter((r) => r.employee_id !== data.user.id)
+              .filter((r) => r.employee_id !== authUserId)
               .map((r) => ({
                 id: r.id,
                 employeeId: r.employee_id,
@@ -293,10 +297,10 @@ export function HrmsProvider({ children }: { children: React.ReactNode }) {
           );
         }
 
-        if (allLeaveRows) {
+        if (allLeaveRows && isMounted) {
           setExtraLeaveRequests(
             allLeaveRows
-              .filter((r) => r.employee_id !== data.user.id)
+              .filter((r) => r.employee_id !== authUserId)
               .map((r) => {
                 const empMeta = empNameMap.get(r.employee_id);
                 return {
@@ -329,7 +333,37 @@ export function HrmsProvider({ children }: { children: React.ReactNode }) {
           );
         }
       }
+    };
+
+    loadAppSettings();
+
+    supabase.auth.getUser().then(({ data }) => {
+      if (data.user && isMounted) {
+        loadUserData(data.user.id, data.user.email);
+      }
     });
+
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((event, session) => {
+      if (!isMounted) return;
+      if (
+        (event === "SIGNED_IN" || event === "TOKEN_REFRESHED") &&
+        session?.user
+      ) {
+        loadUserData(session.user.id, session.user.email);
+      } else if (event === "SIGNED_OUT") {
+        setUser(CURRENT_USER);
+        setEmployeesList(EMPLOYEES_DIRECTORY);
+        setExtraAttendanceLogs(OTHER_EMPLOYEES_ATTENDANCE_LOGS);
+        setExtraLeaveRequests([]);
+      }
+    });
+
+    return () => {
+      isMounted = false;
+      subscription.unsubscribe();
+    };
   }, []);
 
   const persistAttendance = useCallback((records: AttendanceRecord[]) => {
