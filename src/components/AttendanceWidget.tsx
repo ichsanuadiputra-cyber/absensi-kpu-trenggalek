@@ -453,4 +453,146 @@ export function AttendanceWidget() {
                     }`}
                   >
                     <Briefcase className="w-4 h-4 shrink-0" />
-                    <span>Dinas
+                    <span>Dinas Luar</span>
+                  </button>
+                </div>
+
+                {workMode === "WFA" && (
+                  <input
+                    type="text"
+                    value={customLocation}
+                    onChange={(e) => setCustomLocation(e.target.value)}
+                    placeholder="Lokasi WFA (opsional, misal: Rumah / Kedai Kopi)"
+                    className="w-full rounded-xl border border-gray-300 px-3.5 py-2.5 text-sm text-kpu-charcoal placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-kpu-maroon/30 focus:border-kpu-maroon"
+                  />
+                )}
+
+                {workMode === "Dinas Luar" && (
+                  <div className="space-y-1.5">
+                    <input
+                      type="text"
+                      value={customLocation}
+                      onChange={(e) => setCustomLocation(e.target.value)}
+                      placeholder="Contoh: Kec. Panggul (Monitoring PPK)"
+                      className="w-full rounded-xl border border-gray-300 px-3.5 py-2.5 text-sm text-kpu-charcoal placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-kpu-maroon/30 focus:border-kpu-maroon"
+                    />
+                    {appSettings.requireGeolocation &&
+                      !hasApprovedDinasLuarToday && (
+                        <p className="text-[11px] text-amber-700">
+                          Info: Pengecualian radius GPS hanya berlaku jika
+                          pengajuan Dinas Luar hari ini berstatus{" "}
+                          <strong>Disetujui</strong>.
+                        </p>
+                      )}
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* Isian Realisasi Kinerja Harian (khusus saat akan Absen Pulang) */}
+            {todayRecord && !todayRecord.checkOutTime && (
+              <div className="space-y-1.5">
+                <label className="text-xs font-semibold text-kpu-dark flex items-center gap-1.5">
+                  <FileText className="w-3.5 h-3.5 text-kpu-maroon" />
+                  <span>
+                    Realisasi Kinerja Harian{" "}
+                    <span className="text-red-600">*</span>
+                  </span>
+                </label>
+                <textarea
+                  rows={3}
+                  value={realisasiKinerja}
+                  onChange={(e) => setRealisasiKinerja(e.target.value)}
+                  placeholder="Tuliskan pekerjaan/tugas yang diselesaikan hari ini (misal: Penyusunan HPS pengadaan & rekap dokumen)..."
+                  className="w-full rounded-xl border border-gray-300 px-3.5 py-2.5 text-xs text-kpu-charcoal placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-kpu-maroon/30 focus:border-kpu-maroon resize-none"
+                />
+              </div>
+            )}
+
+            {/* Catatan opsional */}
+            <input
+              type="text"
+              value={notes}
+              onChange={(e) => setNotes(e.target.value)}
+              placeholder="Catatan tambahan (opsional)"
+              className="w-full rounded-xl border border-gray-200 bg-gray-50/60 px-3.5 py-2.5 text-xs text-kpu-charcoal placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-kpu-maroon/20 focus:border-kpu-maroon"
+            />
+          </>
+        )}
+
+        {feedback && (
+          <div
+            className={`rounded-xl border px-3.5 py-2.5 text-xs font-medium flex items-center gap-2 ${
+              feedback.isError
+                ? "bg-red-50 border-red-200 text-red-800"
+                : "bg-emerald-50 border-emerald-200 text-emerald-800"
+            }`}
+          >
+            <CheckCircle2
+              className={`w-4 h-4 shrink-0 ${
+                feedback.isError ? "text-red-600" : "text-emerald-600"
+              }`}
+            />
+            <span>{feedback.message}</span>
+          </div>
+        )}
+
+        {/* Tombol Aksi Utama */}
+        {!todayRecord ? (
+          <button
+            type="button"
+            disabled={submitting || !canAttendByLocation}
+            onClick={handleCheckIn}
+            className="w-full h-12 rounded-xl bg-kpu-maroon hover:bg-kpu-maroon-dark disabled:bg-gray-300 disabled:text-gray-500 text-white font-bold text-sm shadow-sm flex items-center justify-center gap-2 transition active:scale-[0.98]"
+          >
+            {submitting ? (
+              <Loader2 className="w-5 h-5 animate-spin" />
+            ) : (
+              <Fingerprint className="w-5 h-5" />
+            )}
+            <span>
+              {canAttendByLocation
+                ? "Absen Masuk Sekarang"
+                : `Di Luar Radius Kantor (Maks. ${appSettings.maxRadiusMeters} m)`}
+            </span>
+          </button>
+        ) : !todayRecord.checkOutTime ? (
+          <button
+            type="button"
+            disabled={submitting || !canAttendByLocation}
+            onClick={handleCheckOut}
+            className="w-full h-12 rounded-xl bg-kpu-charcoal hover:bg-black disabled:bg-gray-300 disabled:text-gray-500 text-white font-bold text-sm shadow-sm flex items-center justify-center gap-2 transition active:scale-[0.98]"
+          >
+            {submitting ? (
+              <Loader2 className="w-5 h-5 animate-spin" />
+            ) : (
+              <LogOut className="w-5 h-5" />
+            )}
+            <span>
+              {canAttendByLocation
+                ? "Absen Pulang Sekarang"
+                : `Di Luar Radius Kantor (Maks. ${appSettings.maxRadiusMeters} m)`}
+            </span>
+          </button>
+        ) : (
+          <div className="space-y-2">
+            <div className="w-full py-3 px-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold flex items-center justify-center gap-2">
+              <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+              <span>Absensi hari ini sudah lengkap (Masuk & Pulang)</span>
+            </div>
+            {todayRecord.realisasiKinerja && (
+              <div className="rounded-xl bg-gray-50 border border-gray-200 px-3.5 py-2.5 text-xs text-kpu-charcoal">
+                <p className="font-semibold text-kpu-maroon mb-0.5">
+                  Realisasi Kinerja Hari Ini:
+                </p>
+                <p className="text-kpu-slate whitespace-pre-line">
+                  {todayRecord.realisasiKinerja}
+                </p>
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}
