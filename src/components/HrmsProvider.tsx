@@ -55,6 +55,7 @@ interface HrmsContextValue {
     lat?: number;
     lng?: number;
     notes?: string;
+    realisasiKinerja?: string;
   }) => Promise<AttendanceRecord | null>;
   submitLeaveRequest: (params: {
     type: LeaveType;
@@ -293,6 +294,7 @@ export function HrmsProvider({ children }: { children: React.ReactNode }) {
                 status: r.status,
                 locationLabel: r.location_label ?? "-",
                 notes: r.notes ?? undefined,
+                realisasiKinerja: r.realisasi_kinerja ?? undefined,
               }))
           );
         }
@@ -465,16 +467,18 @@ export function HrmsProvider({ children }: { children: React.ReactNode }) {
   );
 
   const recordCheckOut: HrmsContextValue["recordCheckOut"] = useCallback(
-    async ({ lat, lng, notes }) => {
+    async ({ lat, lng, notes, realisasiKinerja }) => {
       if (!todayRecord) return null;
 
       const checkOutTime = getCurrentTimeHHMM();
+      const cleanRealisasi = realisasiKinerja?.trim() || undefined;
       const updated: AttendanceRecord = {
         ...todayRecord,
         checkOutTime,
         notes: notes
           ? `${todayRecord.notes ? todayRecord.notes + " • " : ""}${notes}`
           : todayRecord.notes,
+        realisasiKinerja: cleanRealisasi ?? todayRecord.realisasiKinerja,
       };
 
       const supabase = getSupabaseClient();
@@ -488,6 +492,7 @@ export function HrmsProvider({ children }: { children: React.ReactNode }) {
               check_out_lat: lat ?? null,
               check_out_lng: lng ?? null,
               notes: updated.notes ?? null,
+              realisasi_kinerja: updated.realisasiKinerja ?? null,
             })
             .eq("employee_id", authData.user.id)
             .eq("attendance_date", todayDate);

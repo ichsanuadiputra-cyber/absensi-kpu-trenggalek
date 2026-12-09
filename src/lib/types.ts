@@ -60,6 +60,7 @@ export interface AttendanceRecord {
   locationLabel: string;
   distanceMeters?: number;
   notes?: string;
+  realisasiKinerja?: string;
 }
 
 export interface LeaveRequest {

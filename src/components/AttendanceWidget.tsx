@@ -6,6 +6,7 @@ import {
   Building2,
   CheckCircle2,
   Clock,
+  FileText,
   Fingerprint,
   Laptop,
   Loader2,
@@ -42,8 +43,12 @@ export function AttendanceWidget() {
   const [workMode, setWorkMode] = useState<WorkMode>("WFO");
   const [customLocation, setCustomLocation] = useState("");
   const [notes, setNotes] = useState("");
+  const [realisasiKinerja, setRealisasiKinerja] = useState("");
   const [submitting, setSubmitting] = useState(false);
-  const [feedback, setFeedback] = useState<string | null>(null);
+  const [feedback, setFeedback] = useState<{
+    message: string;
+    isError?: boolean;
+  } | null>(null);
   const [geo, setGeo] = useState<GeoState>({ status: "idle" });
 
   const isWfaAllowed = appSettings.allowWfa ?? true;
@@ -164,14 +169,18 @@ export function AttendanceWidget() {
 
   const handleCheckIn = async () => {
     if (!canAttendByLocation) {
-      setFeedback(
-        `Anda berada di luar radius kantor (maks. ${appSettings.maxRadiusMeters} m).`
-      );
+      setFeedback({
+        message: `Anda berada di luar radius kantor (maks. ${appSettings.maxRadiusMeters} m).`,
+        isError: true,
+      });
       return;
     }
 
     if (workMode === "Dinas Luar" && !customLocation.trim()) {
-      setFeedback("Mohon isi nama lokasi tugas Dinas Luar terlebih dahulu.");
+      setFeedback({
+        message: "Mohon isi nama lokasi tugas Dinas Luar terlebih dahulu.",
+        isError: true,
+      });
       return;
     }
 
@@ -195,7 +204,7 @@ export function AttendanceWidget() {
         lng: geo.lng,
         notes: notes.trim() || undefined,
       });
-      setFeedback("Absensi masuk berhasil dicatat!");
+      setFeedback({ message: "Absensi masuk berhasil dicatat!" });
       setNotes("");
     } finally {
       setSubmitting(false);
@@ -204,9 +213,19 @@ export function AttendanceWidget() {
 
   const handleCheckOut = async () => {
     if (!canAttendByLocation) {
-      setFeedback(
-        `Absen pulang gagal: Anda berada di luar radius kantor (maks. ${appSettings.maxRadiusMeters} m).`
-      );
+      setFeedback({
+        message: `Absen pulang gagal: Anda berada di luar radius kantor (maks. ${appSettings.maxRadiusMeters} m).`,
+        isError: true,
+      });
+      return;
+    }
+
+    if (!realisasiKinerja.trim()) {
+      setFeedback({
+        message:
+          "Mohon isi realisasi kinerja harian terlebih dahulu sebelum absen pulang.",
+        isError: true,
+      });
       return;
     }
 
@@ -217,9 +236,14 @@ export function AttendanceWidget() {
         lat: geo.lat,
         lng: geo.lng,
         notes: notes.trim() || undefined,
+        realisasiKinerja: realisasiKinerja.trim(),
       });
-      setFeedback("Absensi pulang berhasil dicatat. Hati-hati di jalan!");
+      setFeedback({
+        message:
+          "Absensi pulang & realisasi kinerja berhasil dicatat. Hati-hati di jalan!",
+      });
       setNotes("");
+      setRealisasiKinerja("");
     } finally {
       setSubmitting(false);
     }
@@ -429,104 +453,4 @@ export function AttendanceWidget() {
                     }`}
                   >
                     <Briefcase className="w-4 h-4 shrink-0" />
-                    <span>Dinas Luar</span>
-                  </button>
-                </div>
-
-                {workMode === "WFA" && (
-                  <input
-                    type="text"
-                    value={customLocation}
-                    onChange={(e) => setCustomLocation(e.target.value)}
-                    placeholder="Lokasi WFA (opsional, misal: Rumah / Kedai Kopi)"
-                    className="w-full rounded-xl border border-gray-300 px-3.5 py-2.5 text-sm text-kpu-charcoal placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-kpu-maroon/30 focus:border-kpu-maroon"
-                  />
-                )}
-
-                {workMode === "Dinas Luar" && (
-                  <div className="space-y-1.5">
-                    <input
-                      type="text"
-                      value={customLocation}
-                      onChange={(e) => setCustomLocation(e.target.value)}
-                      placeholder="Contoh: Kec. Panggul (Monitoring PPK)"
-                      className="w-full rounded-xl border border-gray-300 px-3.5 py-2.5 text-sm text-kpu-charcoal placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-kpu-maroon/30 focus:border-kpu-maroon"
-                    />
-                    {appSettings.requireGeolocation &&
-                      !hasApprovedDinasLuarToday && (
-                        <p className="text-[11px] text-amber-700">
-                          Info: Pengecualian radius GPS hanya berlaku jika
-                          pengajuan Dinas Luar hari ini berstatus{" "}
-                          <strong>Disetujui</strong>.
-                        </p>
-                      )}
-                  </div>
-                )}
-              </div>
-            )}
-
-            {/* Catatan opsional */}
-            <input
-              type="text"
-              value={notes}
-              onChange={(e) => setNotes(e.target.value)}
-              placeholder="Catatan tambahan (opsional)"
-              className="w-full rounded-xl border border-gray-200 bg-gray-50/60 px-3.5 py-2.5 text-xs text-kpu-charcoal placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-kpu-maroon/20 focus:border-kpu-maroon"
-            />
-          </>
-        )}
-
-        {feedback && (
-          <div className="rounded-xl bg-emerald-50 border border-emerald-200 px-3.5 py-2.5 text-xs font-medium text-emerald-800 flex items-center gap-2">
-            <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-            <span>{feedback}</span>
-          </div>
-        )}
-
-        {/* Tombol Aksi Utama */}
-        {!todayRecord ? (
-          <button
-            type="button"
-            disabled={submitting || !canAttendByLocation}
-            onClick={handleCheckIn}
-            className="w-full h-12 rounded-xl bg-kpu-maroon hover:bg-kpu-maroon-dark disabled:bg-gray-300 disabled:text-gray-500 text-white font-bold text-sm shadow-sm flex items-center justify-center gap-2 transition active:scale-[0.98]"
-          >
-            {submitting ? (
-              <Loader2 className="w-5 h-5 animate-spin" />
-            ) : (
-              <Fingerprint className="w-5 h-5" />
-            )}
-            <span>
-              {canAttendByLocation
-                ? "Absen Masuk Sekarang"
-                : `Di Luar Radius Kantor (Maks. ${appSettings.maxRadiusMeters} m)`}
-            </span>
-          </button>
-        ) : !todayRecord.checkOutTime ? (
-          <button
-            type="button"
-            disabled={submitting || !canAttendByLocation}
-            onClick={handleCheckOut}
-            className="w-full h-12 rounded-xl bg-kpu-charcoal hover:bg-black disabled:bg-gray-300 disabled:text-gray-500 text-white font-bold text-sm shadow-sm flex items-center justify-center gap-2 transition active:scale-[0.98]"
-          >
-            {submitting ? (
-              <Loader2 className="w-5 h-5 animate-spin" />
-            ) : (
-              <LogOut className="w-5 h-5" />
-            )}
-            <span>
-              {canAttendByLocation
-                ? "Absen Pulang Sekarang"
-                : `Di Luar Radius Kantor (Maks. ${appSettings.maxRadiusMeters} m)`}
-            </span>
-          </button>
-        ) : (
-          <div className="w-full py-3 px-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold flex items-center justify-center gap-2">
-            <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-            <span>Absensi hari ini sudah lengkap (Masuk & Pulang)</span>
-          </div>
-        )}
-      </div>
-    </section>
-  );
-}
+                    <span>Dinas

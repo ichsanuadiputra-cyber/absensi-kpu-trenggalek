@@ -2,7 +2,13 @@
 
 import React, { Suspense, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { CalendarDays, Clock, FileSpreadsheet, ListChecks, MapPin } from "lucide-react";
+import {
+  CalendarDays,
+  Clock,
+  FileSpreadsheet,
+  ListChecks,
+  MapPin,
+} from "lucide-react";
 import { MobileShell } from "@/components/MobileShell";
 import { useHrms } from "@/components/HrmsProvider";
 import { StatusBadge } from "@/components/StatusBadge";
@@ -175,6 +181,17 @@ function RiwayatContent() {
                       </strong>
                     </div>
                   </div>
+
+                  {record.realisasiKinerja && (
+                    <div className="text-[11px] text-kpu-charcoal bg-kpu-maroon-soft/40 border border-red-100 rounded-lg px-2.5 py-2">
+                      <span className="font-semibold text-kpu-maroon block mb-0.5">
+                        Realisasi Kinerja:
+                      </span>
+                      <span className="whitespace-pre-line text-kpu-slate">
+                        {record.realisasiKinerja}
+                      </span>
+                    </div>
+                  )}
 
                   {record.notes && (
                     <p className="text-[11px] text-kpu-slate bg-gray-50 rounded-lg px-2.5 py-1.5">
